@@ -16,7 +16,7 @@ const SignUp = () => {
   const [showConfirm, setShowConfirm] = useState(false)
   const [servermsg, setServerMsg] = useState(null)
 
-  console.log(servermsg)
+
   /*   const handleChange = (e) => {
       setFormData((prev) => ({
         ...prev,

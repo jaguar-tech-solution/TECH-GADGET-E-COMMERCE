@@ -6,7 +6,7 @@ const AuthPage = () => {
 
     function handleModechange(nextMode){
         setMode(nextMode)
-        
+        console.log(nextMode)
     }
   return (
     <AuthLayout>

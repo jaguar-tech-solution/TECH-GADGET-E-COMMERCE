@@ -4,7 +4,7 @@ import SignUp from "../../auth/SignUp";
 import Login from "../../auth/Login";
 
 const Authcard = ({
-    mode,
+    mode = "register",
     onModeChange,
     bannerError = "",
     bannerSuccess = "",
@@ -13,7 +13,8 @@ const Authcard = ({
 
 }) => {
 
-    const isRegister = mode = "register";
+    const isRegister = mode ;
+    console.log(isRegister)
 
     return (
         <section aria-labelledby="auth-card-heading" className="w-full max-w-[520px] rounded-xl border-border bg-surface shadow-md overflow-hidden">
@@ -40,9 +41,7 @@ const Authcard = ({
                         type="button"
                         role="tab"
                         aria-selected={!isRegister}
-                        onClick={() => onModeChange("login"
-                            
-                        )}
+                        onClick={() => onModeChange("login" )}
                         className={`min-h-touch-min rounded-md text-supporting font-semibold inline-flex items-center justify-center gap-xs transition-all duration-fast focus-visible:outline-2 focus-visible:outline-focus-ring ${!isRegister
                             ? "bg-surface text-ink shadow-sm"
                             : "text-ink-secondary hover:text-ink"
@@ -127,7 +126,7 @@ const Authcard = ({
                                     onClick={() => onModeChange("login")}
                                     className="font-semibold text-ink-link hover:underline"
                                 >
-                                    Sign in to your vault
+                                    Sign in
                                 </button>
 
                             </>
@@ -139,7 +138,7 @@ const Authcard = ({
                                     onClick={() => onModeChange("register")}
                                     className="font-semibold text-ink-link hover:underline"
                                 >
-                                    Create your hardware profile
+                                    Create your profile
                                 </button>
 
                             </>
