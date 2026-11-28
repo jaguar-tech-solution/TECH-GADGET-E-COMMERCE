@@ -8,6 +8,7 @@ const api = axios.create({
     baseURL:API_URL,
     headers:{'Content-Type' : 'application/json'},
     timeout: 15000,
+     //withCredentials: true, // Required so the browser sends/receives httpOnly cookies
 });
 
 /**

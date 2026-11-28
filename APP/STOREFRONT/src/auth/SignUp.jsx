@@ -1,28 +1,29 @@
-
 import { User, Mail, Smartphone, Lock, Eye, EyeOff, RotateCcw, Check, AlertCircle, Loader2, } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../Context/AuthContext";
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { signupSchema } from "./signupSchema";
-import { useNavigate } from 'react-router-dom'
+import { useNavigate,useLocation } from 'react-router-dom'
 import { PasswordStrengthMeter } from "./PasswordStrengthMeter";
 
-const SignUp = () => {
+const inputClass =
+  "w-full pl-10 pr-md py-sm rounded-md border border-border bg-surface text-ink";
+
+const SignUp = ({
+  onSuccess,//redirect
+  onError,//show the error banner
+  onSubmittingChange
+}) => {
 
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [servermsg, setServerMsg] = useState(null)
+   const redirectTo = location.state?.from || "/dashboard"
 
-
-  /*   const handleChange = (e) => {
-      setFormData((prev) => ({
-        ...prev,
-        [e.target.name]: e.target.value,
-      }));
-    } */
   const { register, control, handleSubmit, formState: { errors, isSubmitting }, } = useForm({
     resolver: zodResolver(signupSchema),
     mode: 'onTouched',//validate fields as soon as the user leaves an input
@@ -42,16 +43,16 @@ const SignUp = () => {
 
   const passwordMatch = confirmPassword.length > 0 && password === confirmPassword;
 
+  //telling authCard whenever the submitting state changes
+  useEffect(() => {
+    onSubmittingChange?.(isSubmitting);
+  }, [isSubmitting, onSubmittingChange]);
 
-
-
+  //run only after Zod validation passess
   const onSubmit = async (data) => {
-    console.log("Onsubmit fired" , data);
-
     setServerMsg(null);
-
     try {
-      await signup({
+      const user = await signup({
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
@@ -59,18 +60,22 @@ const SignUp = () => {
         password: data.password,
 
       });
+      onSuccess?.(user);
 
-      navigate('/');
-
+         navigate(redirectTo, { replace: true });
     } catch (error) {
-      setServerMsg(error.message || "Registration failed. Please try again.");
-
+      const message = error.message || "Registration failed. Please try again"
+      setServerMsg(message);
+      onError?.(message)
     }
 
   }
+  //Runs when validation FAILS: handy while debugging, remove later
+  const onInvalid = (errs) => console.log("Validation errors:", errs);
+
 
   return (
-    <form onSubmit={handleSubmit(onSubmit , (errs) => console.log("Error", errs))} noValidate className="space-y-lg">
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="space-y-lg">
       <div className="mobile-lg:grid-cols-2 gap-md">
         <div>
           <label htmlFor="reg-first-name" className="block text-label font-semibold text-ink mb-xs">
@@ -83,7 +88,7 @@ const SignUp = () => {
               autoComplete="given-name"
               placeholder="David"
               {...register("firstName")}
-              className=" w-full pl-10 pr-md py-sm rounded-md border border-border bg-surface text-ink"
+              className={inputClass}
               required
             />
           </div>
@@ -113,12 +118,7 @@ const SignUp = () => {
 
         </div>
         {/* Error message */}
-        {errors.lastName && (
-          <p className="mt-xs text-xs text-red-500 flex items-center gap-1">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            {errors.lastName.message}
-          </p>
-        )}
+        {errors.firstName && <FieldError message={errors.firstName.message} />}
 
       </div>
 
@@ -139,8 +139,7 @@ const SignUp = () => {
             autoComplete="email"
             placeholder="david@gmail.com"
             {...register('email')}
-
-            className="w-full pl-10 pr-md py-sm rounded-md border border-border bg-surface text-ink"
+            className={inputClass}
           />
 
 
@@ -156,7 +155,7 @@ const SignUp = () => {
           <label htmlFor="reg-phone" className="text-label font-semibold text-ink">
             Mobile Phone Number{""}
           </label>
-          <span className="text-label text-ink-secondary">2FA &amp; Recovery SMS</span>
+
         </div>
         <div className="relative flex-1">
           <Smartphone
@@ -168,8 +167,7 @@ const SignUp = () => {
             placeholder="07 00 00 00 11"
             {...register('phone')}
             required
-            className="w-full pl-10 pr-md py-sm rounded-md border border-border bg-surface text-ink"
-
+            className={inputClass}
           />
 
         </div>
@@ -186,7 +184,7 @@ const SignUp = () => {
           <label htmlFor="reg-password" className="text-label font-semibold text-ink">
             Master Device Password
           </label>
-          <span className="text-label text-ink-secondary">Zero-knowledge storage</span>
+
         </div>
 
         <div className="relative">
@@ -198,7 +196,7 @@ const SignUp = () => {
             id="reg-password"
             placeholder="............"
             {...register("password")}
-            className="w-full pl-10 pr-md py-sm rounded-md border border-border bg-surface text-ink"
+            className={inputClass}
           />
           <button type="button" onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
@@ -273,35 +271,11 @@ const SignUp = () => {
       {/* Consent and firmware checkboex */}
       <div className="space-y-md pt-xs">
 
-        {/*  <div>
-          <label htmlFor="" className="flex item-start gap-sm cursor-pointer">
-            <input type="checkbox"
-               id 
-            />
-            <span className="text-label text-ink-secondary leading-relaxed">
-              I agree to the{" "}
-              <a href="/terms" className="text-ink-link hover:underline font-medium">
-                Terms of Service
-              </a>{" "}
-              and{" "}
-              <a href="/privacy" className="text-ink-link hover:underline font-medium">
-                Privacy Policy
-              </a>
-              , including hardware key telemetry and secure end-to-end device sync.
-            </span>
-          </label>
-        
-          {errors.terms && (<FieldError message={errors.terms.message} />
-          )}
-        </div> */}
-
         {servermsg && (
           <p role="alert" className="text-label text-status-error-text font-medium">
             {servermsg}
           </p>
         )}
-
-
         {/* submission btn */}
         <button type="submit"
           className="w-full min-h-touch-min px-xl py-md rounded-md bg-action-primary-bg hover:bg-action-primary-hover active:bg-action-primary-active text-action-primary-text text-button font-semibold inline-flex items-center justify-center gap-sm shadow-sm transition-colors duration-fast disabled:bg-action-disabled-bg disabled:text-action-disabled-text disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"

@@ -29,7 +29,7 @@ export const AuthContextProvider = ({ children }) => {
                 return
             }
             try{
-                const {data} = await api.get("/me");
+                const {data} = await api.get("auth/me");
              
                 setUser(data.user);
             }catch{
@@ -54,7 +54,7 @@ export const AuthContextProvider = ({ children }) => {
  const signup = useCallback(async (payload) =>{
     try {
          const {data} = await api.post("auth/register", payload);
-            console.log(data)
+          console.log(data)
          return saveSession(data)
     } catch (error) {
        throw new Error( getErrorMessage(error, "Invalid email or password."), {cause :error})

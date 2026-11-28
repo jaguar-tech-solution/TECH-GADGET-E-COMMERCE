@@ -2,22 +2,54 @@ import { ShieldCheck, LogIn, UserPlus2, AlertCircleIcon, CheckCircle2 } from "lu
 import AuthButton from "../ui/AuthButton";
 import SignUp from "../../auth/SignUp";
 import Login from "../../auth/Login";
+//import { Link } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom"
+import { useState } from "react";
 
 const Authcard = ({
-    mode = "register",
+    mode,
     onModeChange,
-    bannerError = "",
-    bannerSuccess = "",
-    isSubmitting = false,
     onGoogleAuth,
 
-}) => {
 
-    const isRegister = mode ;
+}) => {
+    const [bannerError, setBannerError] = useState("");
+    const [bannerSuccess, setBannerSuccess] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    // Called by SignUp/Login after the API call succeeds.
+    // Sends the user back to the page ProtectedRoute bounced them from
+    // (location.state.from), or to the default page.
+    const handleAuthSucces = () => {
+        setBannerError("");
+        navigate(location.state?.from || "/", { replace: true });
+
+    }
+
+    //called by signup or login when api call fails
+    //clears any old success message so only one banner shows at a time.
+    const handleAuthError = (message) => {
+        setBannerSuccess("");
+        setBannerError(message);
+
+    }
+    // Wraps the parent's onModeChange so that:
+    //  - tabs are locked while a request is running (no switching mid-submit)
+    //  - an error from one form doesn't carry over to the other form
+    const switchMode = (next) => {
+        if (isSubmitting || next === mode) return;
+        setBannerError("");
+        setBannerSuccess("")
+        onModeChange?.(next)
+    }
+
+    const isRegister = mode === "register";
     console.log(isRegister)
 
     return (
-        <section aria-labelledby="auth-card-heading" className="w-full max-w-[520px] rounded-xl border-border bg-surface shadow-md overflow-hidden">
+        <section aria-labelledby="auth-card-heading" className="w-full max-w-[520px] rounded-xl border border-border bg-surface shadow-md overflow-hidden">
             <div className="px-xl py-md bg-surface-subtle border-b border-border flex items-center text-label font-semibold">
                 <span className="inline-flex items-center gap-xs text-ink tracking-wide uppercase">
                     <span className="w-2 h-2 rounded-full bg-brand-accent" aria-hidden="true" />
@@ -41,13 +73,14 @@ const Authcard = ({
                         type="button"
                         role="tab"
                         aria-selected={!isRegister}
-                        onClick={() => onModeChange("login" )}
+                        onClick={() => switchMode("login")}
                         className={`min-h-touch-min rounded-md text-supporting font-semibold inline-flex items-center justify-center gap-xs transition-all duration-fast focus-visible:outline-2 focus-visible:outline-focus-ring ${!isRegister
                             ? "bg-surface text-ink shadow-sm"
                             : "text-ink-secondary hover:text-ink"
                             }`}
 
                     >
+
                         <LogIn className="w-4 h-4" aria-hidden="true" />
                         <span>Sign In</span>
 
@@ -57,7 +90,7 @@ const Authcard = ({
                         type="button"
                         role="tab"
                         aria-selected={isRegister}
-                        onClick={() => onModeChange("register")}
+                        onClick={() => switchMode("register")}
                         className={`min-h-touch-min rounded-md text-supporting font-semibold inline-flex items-center justify-center gap-xs transition-all duration-fast focus-visible:outline-2 focus-visible:outline-focus-ring ${isRegister
                             ? "bg-surface text-ink shadow-sm"
                             : "text-ink-secondary hover:text-ink"
@@ -107,42 +140,38 @@ const Authcard = ({
                 />
 
                 {/* Active form */}
-                {isRegister ? (
-                    <SignUp
+                <div role="tabpanel">
+                    {isRegister ? (
+                        <SignUp
+                            onSuccess={handleAuthSucces}
+                            onError={handleAuthError}
+                            onSubmittingChange={setIsSubmitting}
+                            key="register"
+                        />
+                    ) : (
+                        <Login
+                            key="login"
+                            onSuccess={handleAuthSucces}
+                            onError={handleAuthError}
+                            onSubmittingChange={setIsSubmitting}
 
-                    />
-                ) : (
-                    <Login />
-                )}
+
+                        />
+                    )}
+                </div>
 
                 {/* Form footer */}
                 <div className="pt-sm text-center space-y-md">
                     <p className="text-supporting text-ink-secondary">
-                        {isRegister ? (
-                            <>
-                                Already have an account ? {" "}
-                                <button
-                                    type="button"
-                                    onClick={() => onModeChange("login")}
-                                    className="font-semibold text-ink-link hover:underline"
-                                >
-                                    Sign in
-                                </button>
-
-                            </>
-                        ) : (
-                            <>
-                                New to The Gadget Store?{" "}
-                                <button
-                                    type="button"
-                                    onClick={() => onModeChange("register")}
-                                    className="font-semibold text-ink-link hover:underline"
-                                >
-                                    Create your profile
-                                </button>
-
-                            </>
-                        )}
+                        {isRegister ? "Already have an account? " : "New to The Digi Store? "}
+                        <button
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => switchMode(isRegister ? "login" : "register")}
+                            className="font-semibold text-ink-link hover:underline disabled:opacity-50"
+                        >
+                            {isRegister ? "Sign in" : "Create your profile"}
+                        </button>
                     </p>
                 </div>
 

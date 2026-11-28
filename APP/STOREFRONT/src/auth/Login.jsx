@@ -2,9 +2,9 @@ import { loginSchema } from "./signupSchema"
 import { useAuth } from "../Context/AuthContext";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
-import {zodResolver} from '@hookform/resolvers/zod';
-import {Mail, Lock, Eye , EyeOff, AlertCircle, Loader2 , LogIn} from 'lucide-react'
+import { useEffect, useState } from "react";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, LogIn } from 'lucide-react'
 
 
 const inputClass =
@@ -16,14 +16,14 @@ const eyeBtnClass =
 
 
 
-function Login() {
-  const login = useAuth();
+function Login({onSuccess, onError , OnSubmittingChange}) {
+  const {login} = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from || "/"
+  const redirectTo = location.state?.from || "/dashboard"
 
   const [showPassword, setShowPassword] = useState(false);
-  const [ServerMsg, setServerMsg] = useState(null);
+
 
   /* 
    pulling function to connect an input to the form + register validation
@@ -32,33 +32,39 @@ function Login() {
   const {
     register,
     handleSubmit,
-    formState:{errors, isSubmitting},
+    formState: { errors, isSubmitting },
 
   } = useForm({
     resolver: zodResolver(loginSchema),
     mode: 'onTouched',
-    defaultValues:{email: "", password:""}, 
+    defaultValues: { email: "", password: "" },
 
   });
-  
-  const onSubmit = async(data) =>{
-    setServerMsg(null);
 
+   // Tell Authcard whenever the submitting state changes
+  useEffect(() =>{
+    OnSubmittingChange?.(isSubmitting);
+
+  },[isSubmitting, OnSubmittingChange]);
+
+  const onSubmit = async (data) => {
     try {
-      await login({email :data.email, password:data.password});
+    const user =  await login({ email: data.email, password: data.password });
+            
+      onSuccess?.(user)
+      navigate(redirectTo, { replace: true });
 
-      navigate(redirectTo, {replace: true});
     } catch (error) {
-      setServerMsg(error.message);
-      
+   onError?.(error.message || "Login failed. Please try again")
+
     }
   }
   return (
-   <form 
+    <form
       noValidate
       className="space-y-lg"
-     onSubmit={handleSubmit(onSubmit)}
-     onChange={() => ServerMsg && setServerMsg(null)}
+      onSubmit={handleSubmit(onSubmit)}
+      
 
     >
       {/* email */}
@@ -68,22 +74,22 @@ function Login() {
         </label>
 
         <div className="relative">
-          <Mail className={iconClass}/>
+          <Mail className={iconClass} />
           <input type="email"
             id="login-email"
             autoComplete="email"
             placeholder="michael@gmail.com"
             {...register("email")}
-            className= {inputClass}
+            className={inputClass}
           />
 
         </div>
-        {errors.email && <FieldError message={errors.email.message}/>}
+        {errors.email && <FieldError message={errors.email.message} />}
       </div>
-     {/* password */}
-     <div>
+      {/* password */}
+      <div>
 
-      <div className="flex items-center justify-between mb-xs">
+        <div className="flex items-center justify-between mb-xs">
           <label htmlFor="login-password" className="text-label font-semibold text-ink">
             Password
           </label>
@@ -94,36 +100,34 @@ function Login() {
           >
             Forgot password?
           </Link>
-          </div>
-          <div className="relative">
-            <Lock className={iconClass} aria-hidden = "true"/>
-            <input type={showPassword ? "text" : "password"} 
-              id="login-password"
-              autoComplete="current-password"
-              placeholder="........"
-              aria-invalid = {!!errors.password}
-              {...register("password")}
-              className={inputClass}
-            
-            />
-            <button 
-             type="button"
-             onClick={() => setShowPassword((v) => !v)}
-             aria-label={showPassword ? "Hide password" : "Show password"}
-             className={eyeBtnClass}
-            >
-              {showPassword ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
+        </div>
+        <div className="relative">
+          <Lock className={iconClass} aria-hidden="true" />
+          <input type={showPassword ? "text" : "password"}
+            id="login-password"
+            autoComplete="current-password"
+            placeholder="........"
+            aria-invalid={!!errors.password}
+            {...register("password")}
+            className={inputClass}
 
-            </button>
-          </div>
-{errors.password && <FieldError message={errors.password.message}/>}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className={eyeBtnClass}
+          >
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+
+          </button>
+        </div>
+        {errors.password && <FieldError message={errors.password.message} />}
 
 
-     </div>
-{/* server error */}
- {ServerMsg && <FieldError message={ServerMsg}/>}
-
-  <button
+      </div>
+    
+      <button
         type="submit"
         disabled={isSubmitting}
         className="w-full min-h-touch-min px-xl py-md rounded-md bg-action-primary-bg hover:bg-action-primary-hover active:bg-action-primary-active text-action-primary-text text-button font-semibold inline-flex items-center justify-center gap-sm shadow-sm transition-colors duration-fast disabled:bg-action-disabled-bg disabled:text-action-disabled-text disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -140,17 +144,7 @@ function Login() {
           </>
         )}
       </button>
-
-      <p className="text-label text-ink-secondary text-center">
-        No account?{" "}
-        <Link to="/signup" className="text-ink-link hover:underline font-medium">
-          Sign up
-        </Link>
-      </p>
-
-
-
-   </form>
+    </form>
   )
 }
 function FieldError({ message }) {
