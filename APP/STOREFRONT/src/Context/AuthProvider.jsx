@@ -22,12 +22,14 @@ export const AuthContextProvider = ({ children }) => {
         const restoreSession = async () =>{
             const token = localStorage.getItem(TOKEN_KEY);
 
+            console.log(token)
+
             if(!token){
                 setIsLoading(false);
                 return
             }
             try{
-                const {data} = await api.get("/me");
+                const {data} = await api.get("auth/me");
              
                 setUser(data.user);
             }catch{
@@ -47,28 +49,34 @@ export const AuthContextProvider = ({ children }) => {
 
         return data.user
     }
+
+    //signing up
  const signup = useCallback(async (payload) =>{
     try {
          const {data} = await api.post("auth/register", payload);
-
+          console.log(data)
          return saveSession(data)
     } catch (error) {
-       // throw new Error({cause: getErrorMessage(error, "Invalid email or password.")})
-       getErrorMessage(error, "Invalid password or email")
+       throw new Error( getErrorMessage(error, "Invalid email or password."), {cause :error})
+      // getErrorMessage(error, "Invalid password or email")
         
     }
  },[])
 
+
+ //login 
  const login = useCallback(async({email, password}) =>{
     try {
-         const data = await api.post('auth/login', {email, password});
+         const {data} = await api.post('auth/login', {email, password});
+
+         console.log(data)
          return saveSession(data);
     } catch (error) {
-        getErrorMessage(error, "Invalid email or password")
+        throw new Error(getErrorMessage(error, "Invalid email or password"), {cause:error});
         
     }
  }, []);
-  const logout = useCallback(() => {
+  const logout = useCallback(() => {  //removing the token and setting user to null
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   }, []);
