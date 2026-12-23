@@ -22,7 +22,7 @@ const SignUp = ({
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [servermsg, setServerMsg] = useState(null)
-   const redirectTo = location.state?.from || "/dashboard"
+   const redirectTo = location.state?.from || "/"
 
   const { register, control, handleSubmit, formState: { errors, isSubmitting }, } = useForm({
     resolver: zodResolver(signupSchema),
@@ -126,7 +126,7 @@ const SignUp = ({
       <div>
         <div className="flex item-center justify-between mb-xs">
           <label htmlFor="reg-email" className="text-label font-semibold text-ink">
-            Work or Personal Email
+            Email
           </label>
 
         </div>
@@ -153,7 +153,7 @@ const SignUp = ({
       <div>
         <div className="flex items-center justify-between mb-xs">
           <label htmlFor="reg-phone" className="text-label font-semibold text-ink">
-            Mobile Phone Number{""}
+            Mobile Phone Number
           </label>
 
         </div>
@@ -280,6 +280,7 @@ const SignUp = ({
         <button type="submit"
           className="w-full min-h-touch-min px-xl py-md rounded-md bg-action-primary-bg hover:bg-action-primary-hover active:bg-action-primary-active text-action-primary-text text-button font-semibold inline-flex items-center justify-center gap-sm shadow-sm transition-colors duration-fast disabled:bg-action-disabled-bg disabled:text-action-disabled-text disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           disabled={isSubmitting}
+          id="submitingBtn"
         >
           {isSubmitting ? (
             <>

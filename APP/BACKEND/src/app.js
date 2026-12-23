@@ -11,6 +11,10 @@ import hpp from "hpp";
 dotenv.config()
 
 const app = express();
+// Body parser middleware to handle incoming JSON payloads
+app.use(express.json({limit: "15kb"}));
+app.use(cookieParser())
+
 
 // Configure CORS allowed origins
 const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS
@@ -33,11 +37,6 @@ app.use(
     credentials: true,
   })
 );
-
-// Body parser middleware to handle incoming JSON payloads
-app.use(express.json({limit: "15kb"}));
-app.use(cookieParser())
-
 
 // GET /api/v1/health
 app.get('/api/v1/health', (req, res) => {

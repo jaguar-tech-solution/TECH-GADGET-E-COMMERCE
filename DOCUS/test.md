@@ -23,7 +23,7 @@
 {
     "firstName": "Jack",
     "lastName": "felix",
-    "email": "davidoyamo@example.com",
+    "email": "djackfelix@example.com",
     "phone": "0726357463",
     "password":daviDl123oyamo"
 }

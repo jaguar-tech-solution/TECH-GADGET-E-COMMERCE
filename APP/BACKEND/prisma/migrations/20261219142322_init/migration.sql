@@ -36,7 +36,7 @@ CREATE TABLE "users" (
     "email" VARCHAR(255) NOT NULL,
     "phone" VARCHAR(30),
     "password_hash" TEXT NOT NULL,
-    "status" "UserStatus" DEFAULT 'PENDING_VERIFICATION',
+    "status" "UserStatus" DEFAULT 'ACTIVE',
     "email_verified_at" TIMESTAMPTZ,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL,

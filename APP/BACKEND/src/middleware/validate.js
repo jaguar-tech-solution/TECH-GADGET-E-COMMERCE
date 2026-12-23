@@ -2,9 +2,7 @@ export const validate = (schema) => async (req, res, next) => {
   try {
 
     console.log("Content-Type:", req.headers["content-type"]);
-    console.log("Request body:", req.body);
-
-
+    //console.log("Request body:", req.body);
     const result = schema.safeParse(req.body)
     if (!result.success) {
       return res.status(400).json({

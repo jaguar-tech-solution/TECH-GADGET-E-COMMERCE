@@ -46,8 +46,6 @@ const Authcard = ({
     }
 
     const isRegister = mode === "register";
-    console.log(isRegister)
-
     return (
         <section aria-labelledby="auth-card-heading" className="w-full max-w-[520px] rounded-xl border border-border bg-surface shadow-md overflow-hidden">
             <div className="px-xl py-md bg-surface-subtle border-b border-border flex items-center text-label font-semibold">
