@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import pkg from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../utils/appError.js";
-const {Prisma} = pkg;
+const { Prisma } = pkg;
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
@@ -31,10 +31,14 @@ export const registerUser = async ({ firstName, lastName, email, phone, password
                 phone,
                 passwordHash,
                 userRoles: {
-                    create: { role: { connectOrCreate:{
-                        where: { name: "CUSTOMER" } ,
-                        create : {name: "CUSTOMER"}
-                    }} },
+                    create: {
+                        role: {
+                            connectOrCreate: {
+                                where: { name: "CUSTOMER" },
+                                create: { name: "CUSTOMER" }
+                            }
+                        }
+                    },
                 },
             },
             select: {
@@ -49,7 +53,7 @@ export const registerUser = async ({ firstName, lastName, email, phone, password
     } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError) {
             if (err.code === "P2002") {
-                throw new AppError("There is a unique constraint violation, a new user cannot be created with this email", 409, "CONFLICT");
+                throw new AppError("A new user cannot be created with this email, The email already exist", 409, "CONFLICT");
             }
             if (err.code === "P2025") {
                 throw new AppError("An operation failed because it depends on one or more records that were required but not found. ", 500, "CONFIGURATION_ERROR");
@@ -72,16 +76,20 @@ export const loginUser = async ({ email, password }) => {
             },
         },
     });
-        console.log("This is the user ", user)
+    
     // Always run one bcrypt compare so timing is the same for unknown emails
-    const isPasswordValid = await bcrypt.compare(password, user.passwordHash ?? DUMMY_HASH);
-     
+    const isPasswordValid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+
     if (!user || !isPasswordValid) {
-        throw new AppError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
+        throw new AppError("Invalid email or password or the user doesn't exist in the system", 401, "INVALID_CREDENTIALS");
     }
 
-    if (user.status !== "ACTIVE") { 
-        throw new AppError(`This account is ${user.status === "ACTIVE" ? "": `${user.status}`} .`, 403, `ACCOUNT_${user.status}`);
+    if (user.status !== "ACTIVE") {
+        throw new AppError(
+            `This account is ${user.status.toLowerCase()}.`,
+            403,
+            `ACCOUNT_${user.status}`
+        );
     }
 
     const roles = user.userRoles.map((ur) => ur.role.name);
@@ -100,7 +108,7 @@ export const loginUser = async ({ email, password }) => {
     });
 
     return {
-        token,
+        
         user: {
             id: user.id,
             firstName: user.firstName,
@@ -108,13 +116,15 @@ export const loginUser = async ({ email, password }) => {
             email: user.email,
             roles,
             permissions,
+            token:token
         },
     };
 };
 
 // Used by getMe in the controller
-export const getUserById = (id) =>
+export const getUserById = (id) => {
     prisma.user.findUnique({
         where: { id },
         select: { id: true, firstName: true, lastName: true, email: true, status: true },
     });
+}

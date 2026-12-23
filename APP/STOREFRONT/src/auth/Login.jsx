@@ -20,7 +20,7 @@ function Login({onSuccess, onError , OnSubmittingChange}) {
   const {login} = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from || "/dashboard"
+  const redirectTo = location.state?.from || "/"
 
   const [showPassword, setShowPassword] = useState(false);
 

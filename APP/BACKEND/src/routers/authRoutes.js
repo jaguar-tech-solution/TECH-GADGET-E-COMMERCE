@@ -41,6 +41,6 @@ const registerLimit = rateLimit({
  router.post("/register", registerLimit, validate(registerSchema), authController.register)
  router.post("/login", loginLimiter, validate(loginSchema), authController.login);
  router.post("logout", authController.logout)
- router.post("/me", authenticate, authController.getMe)
+ router.get("/me", authenticate, authController.getMe)
 
  export default router

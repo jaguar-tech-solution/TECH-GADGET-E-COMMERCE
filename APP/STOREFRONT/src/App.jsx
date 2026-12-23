@@ -28,7 +28,8 @@ function App() {
      <BrowserRouter>
         <Routes>
           <Route path='/' element= {<Home/>}/>
-          <Route path='/auth' element={<AuthPage/>}/>
+          <Route path='/auth' element={<Navigate to="/auth/login" replace />} />
+          <Route path='/auth/:type' element={<AuthPage/>}/>
           <Route path='/dashboard' element ={<DashBoard/>}/>
         </Routes>
      

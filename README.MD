@@ -312,7 +312,6 @@ flowchart TD
 ```
 
 ### Administrator Workflow
-
 ```mermaid
 flowchart TD
     A[Open Admin Application] --> B[Administrator Login]

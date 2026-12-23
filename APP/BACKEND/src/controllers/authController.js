@@ -2,6 +2,7 @@ import dotenv from "dotenv"
 import { success } from "zod";
 import * as authService from "../services/authService.js"
 import { registerSchema, loginSchema } from "../validators/authValidator.js"
+import { use } from "react";
 dotenv.config()
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -19,12 +20,15 @@ const asyncHandler = (fn) => (req, res, next) => {
 export const register = asyncHandler(async (req, res) => {
     const input = registerSchema.parse(req.body);
     const user = await authService.registerUser(input)
+   //  const credentials = loginSchema.parse(req.body);
+    //const {token} = await authService.loginUser(credentials);
  
-    console.log(user)
+
     res.status(201).json({
         success: true,
         message: "Account registered successfully.",
-        data: user,
+         data:user
+      
     });
 })
 export const login = asyncHandler(async(req, res)=>{
@@ -35,7 +39,9 @@ export const login = asyncHandler(async(req, res)=>{
     //Token only in the cookie for browser clients
     res.json({
         success:true,
-        message:"Login Successful."
+        message:"Login Successful.",
+        user:user,
+        token:token
     })
 })
 export const logout = asyncHandler(async(req,res) =>{
@@ -46,9 +52,12 @@ export const logout = asyncHandler(async(req,res) =>{
         message:"Logged Out"
     })
 })
-
-export const getMe = asyncHandler(async (req, res) => {
-  const user = await authService.getUserById(req.user.sub); // fresh, safe projection
-  res.set("Cache-Control", "no-store");
-  res.json({ success: true, data: user });
-});
+export const getMe = (async(req, res) =>{
+    const user = await authService.getUserById(req.user.sub);
+   
+    res.set("Cache-Control", "no-store")
+    res.json({
+        success:true,
+        data:user
+    })
+})
