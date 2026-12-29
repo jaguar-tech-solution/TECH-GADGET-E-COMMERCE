@@ -15,6 +15,8 @@ export class AppError extends Error {
 }
 
 const extractToken = (req) => {
+   console.log("Parsed cookies:", req.cookies);
+  console.log("Raw cookie header:", req.headers.cookies);
    // Prioritize the HttpOnly cookie for browser clients
    if(req.cookies?.token ) return req.cookies.token;
      // fallback for non-browser clients (remove if strictly browser-only)
