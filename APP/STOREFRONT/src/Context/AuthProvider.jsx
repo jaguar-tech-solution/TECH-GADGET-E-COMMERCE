@@ -71,7 +71,7 @@ useEffect(()=>{
 
         // Registration worked; now sign in to get a token
         return login({ email: payload.email, password: payload.password });
-    }, );
+    }, []);
 
     const logout = useCallback(async() => {  //removing the token and setting user to null
         try {

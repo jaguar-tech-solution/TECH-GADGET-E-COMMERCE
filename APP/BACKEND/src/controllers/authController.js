@@ -1,8 +1,7 @@
 import dotenv from "dotenv"
-import { success } from "zod";
 import * as authService from "../services/authService.js"
 import { registerSchema, loginSchema } from "../validators/authValidator.js"
-import { use } from "react";
+
 dotenv.config()
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -12,7 +11,7 @@ const cookieOptions = {
     httpOnly: true,
     secure: isProduction,
     sameSite: "lax",
-    path: "/cookes",
+    path: "/",
 }
 const asyncHandler = (fn) => (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
@@ -40,8 +39,8 @@ export const login = asyncHandler(async(req, res)=>{
     res.json({
         success:true,
         message:"Login Successful.",
-        user:user,
-        token:token
+        data:user,
+        
     })
 })
 export const logout = asyncHandler(async(req,res) =>{
@@ -52,10 +51,11 @@ export const logout = asyncHandler(async(req,res) =>{
         message:"Logged Out"
     })
 })
-export const getMe = (async(req, res) =>{
+export const getMe = asyncHandler(async(req, res) =>{
     const user = await authService.getUserById(req.user.sub);
    
     res.set("Cache-Control", "no-store")
+      
     res.json({
         success:true,
         data:user
